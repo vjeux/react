@@ -2524,6 +2524,14 @@ fn compute_signature_for_instruction(
             value: dest_value,
             ..
         } => {
+            if matches!(dl.pattern, react_compiler_hir::Pattern::Array(_)) {
+                // An array pattern takes its values out of an iterator, like a spread
+                let ty =
+                    &env.types[env.identifiers[dest_value.identifier.0 as usize].type_.0 as usize];
+                if let Some(mutate_iter) = conditionally_mutate_iterator(dest_value, ty) {
+                    effects.push(mutate_iter);
+                }
+            }
             for pat_item in each_pattern_items(&dl.pattern) {
                 match pat_item {
                     PatternItem::Place(place) => {

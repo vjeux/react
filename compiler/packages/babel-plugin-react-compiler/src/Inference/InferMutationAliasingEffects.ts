@@ -2092,6 +2092,13 @@ function computeSignatureForInstruction(
       break;
     }
     case 'Destructure': {
+      if (value.lvalue.pattern.kind === 'ArrayPattern') {
+        // An array pattern takes its values out of an iterator, like a spread
+        const mutateIterator = conditionallyMutateIterator(value.value);
+        if (mutateIterator != null) {
+          effects.push(mutateIterator);
+        }
+      }
       for (const patternItem of eachPatternItem(value.lvalue.pattern)) {
         const place =
           patternItem.kind === 'Identifier' ? patternItem : patternItem.place;
